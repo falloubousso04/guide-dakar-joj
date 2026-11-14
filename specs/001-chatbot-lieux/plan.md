@@ -27,7 +27,7 @@ On crée deux modules organisés comme le module Disciplines, un dossier par cou
 - **core** [A] : `core/errors/app-error.ts` gagne la catégorie `UNAVAILABLE`, que `problem-details.filter.ts` traduit en 503 ; `core/config/app-config.ts` lit `ANTHROPIC_API_KEY`, facultative pour que `pnpm check` tourne sans clé.
 - **domain** : `modules/places/domain/place.ts` [B] est l'entité `Place`, avec `create()`, `restore()` et `returnTime(site, now)`, qui calcule now + aller + visite + retour ; `place.errors.ts` [B] contient ses erreurs de validation. `modules/chat/domain/chat.errors.ts` [A] contient `ChatError` avec `EVENT_TIME_PASSED` (BUSINESS_RULE) et `ASSISTANT_UNAVAILABLE` (UNAVAILABLE).
 - **application** :
-  - `modules/chat/application/tourist-assistant.ts` [A] est le port de l'IA : `understand(messages)` renvoie un `VisitorRequest`, et `reply({ request, places, missing })` renvoie le texte du chatbot ; les deux lèvent `ASSISTANT_UNAVAILABLE` si Claude ne répond pas.
+  - `modules/chat/application/tourist-assistant.ts` [A] est le port de l'IA : `understand(messages)` renvoie un `VisitorRequest`, et `reply({ messages, request, places, missing })` renvoie le texte du chatbot, en suivant la conversation ; les deux lèvent `ASSISTANT_UNAVAILABLE` si Claude ne répond pas.
   - `modules/chat/application/testing/fake-tourist-assistant.ts` [A] est le faux, que le test règle : la demande à renvoyer, le texte à renvoyer, ou une panne.
   - `modules/chat/application/reachable-places.ts` [A] est le port `ReachablePlaces`, avec `find({ site, now, eventTime })`, dont `chat` a besoin ; `places` l'implémente.
   - `modules/chat/application/clock.ts` [C] est le port `Clock` (`now()`), remplacé dans les tests pour fixer l'heure d'envoi.
@@ -106,3 +106,5 @@ Essai sur le site en ligne (Fallou) : le chatbot redit « Bienvenue à Dakar » 
 
 - [x] T13 [001-AS4, AS5] Écrire d'abord, dans `chat/application/chat.application.spec.ts`, « 001-AS5: gives the whole conversation to the assistant when it writes the reply », et dans `chat/infra/claude-tourist-assistant.spec.ts`, « 001-AS5: sends the conversation to Claude when it writes the reply », puis ajouter `messages` à `ReplyInput`, le passer depuis `AnswerChatMessage` et l'envoyer à Claude dans `reply`
 - [x] T14 [001-AS4] Écrire d'abord, dans `chat/infra/claude-tourist-assistant.spec.ts`, « 001-AS4: tells Claude to greet once, answer a side question briefly and say when a place is not a Games site », puis compléter la consigne de `reply` et lui donner un effort `medium` (la compréhension garde `low`, pour rester rapide)
+
+Décision humaine (Fallou) : saluer une seule fois, répondre en une phrase à une question à côté et vouvoyer le supporter sont des réglages de la réponse d'AS4 et AS5, pas de nouveaux besoins ; la spec n'est pas modifiée. Un essai sur le site en ligne confirme le comportement réel de Claude, que les tests ne peuvent pas prouver.
