@@ -99,3 +99,10 @@ Un message vide est refusé par `chatRequestSchema` (400, `VALIDATION_FAILED`) ;
 - Accepté : `NOUVELLES-FONCTIONNALITES.md` et l'amendement du PRD (TR4, TR5) préparent les specs 002 et 003 ; ils sont dans le diff seulement parce que tout est sur `main`.
 - Accepté : la mascotte du guide reste, avec l'image officielle chargée quand elle est présente ; le groupe travaille pour les organisateurs des JOJ, qui en autorisent l'usage.
 - T11 et T12 corrigent les deux manques de tests du passage 2.
+
+### Après la mise en ligne
+
+Essai sur le site en ligne (Fallou) : le chatbot redit « Bienvenue à Dakar » à chaque message, ne répond pas à « que sais-tu faire ? » et ignore « je suis à Touba ». Cause : la rédaction de la réponse ne reçoit pas la conversation, seulement ce que l'application en a compris.
+
+- [ ] T13 [001-AS4, AS5] Écrire d'abord, dans `chat/application/chat.application.spec.ts`, « 001-AS5: gives the whole conversation to the assistant when it writes the reply », et dans `chat/infra/claude-tourist-assistant.spec.ts`, « 001-AS5: sends the conversation to Claude when it writes the reply », puis ajouter `messages` à `ReplyInput`, le passer depuis `AnswerChatMessage` et l'envoyer à Claude dans `reply`
+- [ ] T14 [001-AS4] Écrire d'abord, dans `chat/infra/claude-tourist-assistant.spec.ts`, « 001-AS4: tells Claude to greet once, answer a side question briefly and say when a place is not a Games site », puis compléter la consigne de `reply` et lui donner un effort `medium` (la compréhension garde `low`, pour rester rapide)
