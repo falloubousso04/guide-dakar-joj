@@ -45,7 +45,7 @@ Le PRD du groupe est dans [specs/prd-guide-dakar.md](specs/prd-guide-dakar.md). 
 | Fallou Bousso             | le PRD, les contrats, l'intégration de Claude, la refonte du design, l'intégration finale |
 | `yandeG-dev`              | les lieux et la règle de temps, puis « Voir sur la carte »                                |
 | `taphsirabdoulaye-source` | l'API du chatbot, puis l'agenda (API et écran)                                            |
-| `aminousy`                | l'écran du chatbot, puis la fausse API et les corrections de l'agenda                     |
+| `aminousy`                | l'écran du chatbot, puis une correction de l'agenda (T08)                                 |
 
 La répartition et les règles de travail sont dans [ORGANISATION.md](ORGANISATION.md) (tranche 1) et [NOUVELLES-FONCTIONNALITES.md](NOUVELLES-FONCTIONNALITES.md) (tranches 4 et 5).
 
