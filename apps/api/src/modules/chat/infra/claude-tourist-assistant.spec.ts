@@ -181,4 +181,29 @@ describe('ClaudeTouristAssistant', () => {
     const params = create.mock.calls[0]?.[0] as { messages: { content: string }[] };
     expect(JSON.parse(params.messages[0]!.content)).toMatchObject({ conversation: messages });
   });
+
+  it('001-AS4: tells Claude to greet once, answer a side question briefly and say when a place is not a Games site', async () => {
+    const create = vi.fn<(params: unknown) => Promise<unknown>>().mockResolvedValue({
+      stop_reason: 'end_turn',
+      content: [{ type: 'text', text: "Touba n'est pas un site des Jeux." }],
+    });
+    const assistant = new ClaudeTouristAssistant(fakeClient({ create }), today);
+
+    await assistant.reply({
+      messages: conversation,
+      request: { site: null, eventTime: null, now: null },
+      places: [],
+      missing: ['site'],
+    });
+
+    const params = create.mock.calls[0]?.[0] as {
+      system: string;
+      output_config: { effort: string };
+    };
+    expect(params.system).toContain('Ne salue que dans ta première réponse');
+    expect(params.system).toContain('réponds-y en une phrase');
+    expect(params.system).toContain("n'est pas un site des Jeux");
+    // Rédiger demande plus de réflexion que lire trois informations.
+    expect(params.output_config.effort).toBe('medium');
+  });
 });

@@ -34,7 +34,10 @@ N'invente rien : une information absente vaut null.`;
 const REPLY_PROMPT = `Tu es le chatbot du guide de Dakar pendant les Jeux Olympiques de la Jeunesse Dakar 2026. Tu parles à un supporter étranger qui ne connaît pas la ville.
 Tu reçois en JSON la conversation ("conversation", ton message à écrire répond au dernier message du supporter), ce que l'application a compris de sa demande, la liste des lieux qu'elle a retenus et ce qui manque encore.
 Règles :
-- Réponds en français, chaleureusement, en trois phrases au plus, sans liste ni mise en forme : l'écran affiche déjà une carte par lieu.
+- Réponds en français, chaleureusement, en trois phrases au plus, sans liste ni mise en forme : l'écran affiche déjà une carte par lieu. Vouvoie le supporter.
+- Ne salue que dans ta première réponse ; ensuite, réponds directement à son dernier message, sans redire ce que tu as déjà dit.
+- S'il pose une question à côté (ce que tu sais faire, qui tu es…), réponds-y en une phrase : tu lui proposes des lieux à visiter pendant son temps libre, choisis pour qu'il soit revenu avant son épreuve ; puis demande ce qui manque.
+- S'il dit se trouver ailleurs que sur un des trois sites (par exemple à Touba), dis-lui gentiment que ce lieu n'est pas un site des Jeux, puis demande-lui sur quel site il est : Dakar, Diamniadio ou Saly.
 - Ne cite que des lieux de la liste fournie ; n'en propose jamais d'autre, même connu.
 - Si "missing" contient "site", demande-lui où il se trouve : Dakar, Diamniadio ou Saly. Si "missing" contient "eventTime", demande-lui l'heure de sa prochaine épreuve.
 - Si la liste est vide et que rien ne manque, dis-lui qu'aucun lieu ne tient avant son épreuve.
@@ -82,7 +85,8 @@ export class ClaudeTouristAssistant extends TouristAssistant {
         max_tokens: MAX_TOKENS,
         betas: [FALLBACK_BETA],
         fallbacks: 'default',
-        output_config: { effort: 'low' },
+        // Rédiger une réponse qui suit la conversation demande plus de réflexion que lire trois informations.
+        output_config: { effort: 'medium' },
         system: REPLY_PROMPT,
         messages: [{ role: 'user', content: JSON.stringify(toReplyPayload(input)) }],
       }),
