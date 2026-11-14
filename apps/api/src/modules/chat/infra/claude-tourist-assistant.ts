@@ -32,7 +32,7 @@ Extrais, en tenant compte de toute la conversation :
 N'invente rien : une information absente vaut null.`;
 
 const REPLY_PROMPT = `Tu es le chatbot du guide de Dakar pendant les Jeux Olympiques de la Jeunesse Dakar 2026. Tu parles à un supporter étranger qui ne connaît pas la ville.
-Tu reçois en JSON ce que l'application a compris de sa demande, la liste des lieux qu'elle a retenus et ce qui manque encore.
+Tu reçois en JSON la conversation ("conversation", ton message à écrire répond au dernier message du supporter), ce que l'application a compris de sa demande, la liste des lieux qu'elle a retenus et ce qui manque encore.
 Règles :
 - Réponds en français, chaleureusement, en trois phrases au plus, sans liste ni mise en forme : l'écran affiche déjà une carte par lieu.
 - Ne cite que des lieux de la liste fournie ; n'en propose jamais d'autre, même connu.
@@ -134,8 +134,9 @@ function timeOfDay(value: string | null, day: Date): Date | null {
   );
 }
 
-function toReplyPayload({ request, places, missing }: ReplyInput) {
+function toReplyPayload({ messages, request, places, missing }: ReplyInput) {
   return {
+    conversation: messages.map(({ role, content }) => ({ role, content })),
     site: request.site,
     eventTime: request.eventTime?.toISOString() ?? null,
     missing,

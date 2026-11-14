@@ -35,7 +35,7 @@ export class AnswerChatMessage {
       });
     }
 
-    const reply = await this.assistant.reply({ request, places, missing });
+    const reply = await this.assistant.reply({ messages, request, places, missing });
     return { reply, places, missing };
   }
 }

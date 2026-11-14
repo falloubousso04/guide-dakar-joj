@@ -119,6 +119,20 @@ describe('chat (application layer)', () => {
     expect(answer.places).toEqual([goree]);
   });
 
+  it('001-AS5: gives the whole conversation to the assistant when it writes the reply', async () => {
+    const { assistant, answerChatMessage } = setup();
+    // Sans la conversation, la réponse resalue à chaque message et ignore les questions.
+    const conversation: ChatMessage[] = [
+      say('bonjour'),
+      { role: 'assistant', content: 'Où es-tu : Dakar, Diamniadio ou Saly ?' },
+      say('je suis à Touba'),
+    ];
+
+    await answerChatMessage.execute(conversation);
+
+    expect(assistant.replies.map((input) => input.messages)).toEqual([conversation]);
+  });
+
   it('001-AS6: starts the free time when the message is sent', async () => {
     const { assistant, reachablePlaces, answerChatMessage } = setup();
     assistant.request = { site: 'saly', eventTime: EVENT_TIME, now: null };

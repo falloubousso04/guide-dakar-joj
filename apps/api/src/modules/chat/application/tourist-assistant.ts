@@ -10,6 +10,8 @@ export interface VisitorRequest {
 }
 
 export interface ReplyInput {
+  /** La conversation : la réponse sait ce qui a déjà été dit et à quoi elle répond. */
+  messages: ChatMessage[];
   request: VisitorRequest;
   /** Les lieux choisis par la règle de temps : la réponse les présente, elle n'en ajoute aucun. */
   places: PlaceSuggestion[];

@@ -45,6 +45,7 @@ describe('ClaudeTouristAssistant', () => {
     });
     await expect(
       assistant.reply({
+        messages: conversation,
         request: { site: null, eventTime: null, now: null },
         places: [],
         missing: ['site'],
@@ -106,6 +107,7 @@ describe('ClaudeTouristAssistant', () => {
 
     await expect(
       assistant.reply({
+        messages: conversation,
         request: { site: 'diamniadio', eventTime: new Date('2026-11-07T17:00:00.000Z'), now: null },
         places: [goree],
         missing: [],
@@ -122,6 +124,7 @@ describe('ClaudeTouristAssistant', () => {
     const assistant = new ClaudeTouristAssistant(fakeClient({ create }), today);
 
     await assistant.reply({
+      messages: conversation,
       request: { site: 'diamniadio', eventTime: new Date('2026-11-07T11:50:00.000Z'), now: null },
       places: [],
       missing: [],
@@ -140,6 +143,7 @@ describe('ClaudeTouristAssistant', () => {
     const assistant = new ClaudeTouristAssistant(fakeClient({ create }), today);
 
     await assistant.reply({
+      messages: conversation,
       request: { site: null, eventTime: new Date('2026-11-07T17:00:00.000Z'), now: null },
       places: [],
       missing: ['site'],
@@ -153,5 +157,28 @@ describe('ClaudeTouristAssistant', () => {
       missing: ['site'],
       places: [],
     });
+  });
+
+  it('001-AS5: sends the conversation to Claude when it writes the reply', async () => {
+    const create = vi.fn<(params: unknown) => Promise<unknown>>().mockResolvedValue({
+      stop_reason: 'end_turn',
+      content: [{ type: 'text', text: "Touba n'est pas un site des Jeux." }],
+    });
+    const assistant = new ClaudeTouristAssistant(fakeClient({ create }), today);
+    const messages = [
+      { role: 'user' as const, content: 'bonjour' },
+      { role: 'assistant' as const, content: 'Où es-tu : Dakar, Diamniadio ou Saly ?' },
+      { role: 'user' as const, content: 'je suis à Touba' },
+    ];
+
+    await assistant.reply({
+      messages,
+      request: { site: null, eventTime: null, now: null },
+      places: [],
+      missing: ['site', 'eventTime'],
+    });
+
+    const params = create.mock.calls[0]?.[0] as { messages: { content: string }[] };
+    expect(JSON.parse(params.messages[0]!.content)).toMatchObject({ conversation: messages });
   });
 });
